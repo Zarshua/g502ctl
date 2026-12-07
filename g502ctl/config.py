@@ -86,6 +86,14 @@ def apply_profile_dict(p: Profile, d: dict, model: Model, zones: list[str], dpi_
     for key, gs in (("buttons", False), ("gshift", True)):
         for name, text in (d.get(key) or {}).items():
             p.set_binding(slot_of(model, name), bindings.encode(text), gshift=gs)
+    # A button bound to G-shift is being held whenever the G-shift layer is in
+    # use, so its own G-shift binding can never fire: keep it unprogrammed.
+    asked = {slot_of(model, n): t for n, t in (d.get("gshift") or {}).items()}
+    for i in p.gshift_buttons(len(model.buttons)):
+        if asked.get(i, "default") != "default":
+            raise ValueError(f"{model.buttons[i]} is the G-shift button, so it cannot have a G-shift binding "
+                             f"(got {asked[i]!r}); leave it 'default'")
+        p.set_binding(i, b"\xff\xff\xff\xff", gshift=True)
     # The firmware shows the second LED copy (bytes 230-251) after a profile
     # switch, so "leds" is written to both copies unless "alt_leds" sets that
     # zone explicitly. Writing only the first copy left the old colour visible.

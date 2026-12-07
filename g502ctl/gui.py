@@ -43,6 +43,13 @@ def mouse_photo_path() -> Path:
     return Path(os.environ.get("G502CTL_HOME", Path.home() / ".g502ctl")) / "g502.png"
 
 
+def is_gshift(text: str) -> bool:
+    try:
+        return bindings.encode(text)[:2] == bytes([0x90, 0x0B])  # special 0x0B = G-shift
+    except bindings.BindingError:
+        return False
+
+
 def _crosses(a, b, c, d) -> bool:
     """True if segment a-b properly intersects segment c-d."""
     def side(p, q, r):
@@ -157,6 +164,7 @@ class App(tk.Tk):
             b.grid(row=r, column=2, padx=2)
             ttk.Label(self.btn_frame, text=desc, foreground="gray").grid(row=r, column=3, sticky="w", padx=6)
             self.btn_widgets[n] = (a, b)
+            self._watch_normal(n)
 
     def _load_photo(self):
         """The cropped, scaled product photo, or None. Returns (image, scale, x0, y0) in photo pixels."""
@@ -203,6 +211,7 @@ class App(tk.Tk):
                 combos.append(cb)
             fr.bind("<Enter>", lambda e, n=n: self._highlight(n))
             self.btn_widgets[n] = tuple(combos)
+            self._watch_normal(n)
             blocks[n] = fr
         self.update_idletasks()
         col_w = max(fr.winfo_reqwidth() for fr in blocks.values())
@@ -249,6 +258,20 @@ class App(tk.Tk):
                                           fill="" if photo else "#29b6f6")
                 self.leaders[n] = (canvas, halo, line, ring)
         self._hot = None
+
+    def _watch_normal(self, n):
+        a = self.btn_widgets[n][0]
+        for ev in ("<<ComboboxSelected>>", "<KeyRelease>", "<FocusOut>"):
+            a.bind(ev, lambda e, n=n: self._sync_gshift(n), add="+")
+
+    def _sync_gshift(self, n):
+        """The button bound to G-shift has no G-shift binding of its own: lock that field."""
+        a, b = self.btn_widgets[n]
+        if is_gshift(a.get()):
+            b.set("default")
+            b.state(["disabled"])
+        else:
+            b.state(["!disabled"])
 
     def _highlight(self, name):
         if self._hot == name:
@@ -329,6 +352,7 @@ class App(tk.Tk):
         for n, (a, b) in self.btn_widgets.items():
             a.set(d["buttons"][n])
             b.set(d["gshift"][n])
+            self._sync_gshift(n)
         for z, w in self.led_widgets.items():
             led = d["leds"][z]
             w["mode"].set(led["mode"] if led["mode"] in LED_MODES else "default")

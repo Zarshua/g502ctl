@@ -192,6 +192,19 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(led_decode(p.led(1)), red)      # slot 1 = DPI / primary LEDs
         self.assertNotEqual(led_decode(p.led(0)), red)   # slot 0 = logo untouched
 
+    def test_gshift_button_has_no_gshift_binding(self):
+        with self.assertRaises(ValueError):
+            plan_config(self.ob, {"profiles": {"1": {"buttons": {"g6": "special:gshift"},
+                                                     "gshift": {"g6": "key:a"}}}}, self.model, ZONES)
+        # a stale G-shift binding on the button that becomes the G-shift key is cleared
+        self.run_cfg({"profiles": {"1": {"gshift": {"g6": "key:a"}}}})
+        self.run_cfg({"profiles": {"1": {"buttons": {"g6": "special:gshift"}}}})
+        p = Profile.from_bytes(bytes(self.dev.flash[1]), 1)
+        self.assertEqual(bindings.decode(p.binding(5, True)), "default")
+        from g502ctl.gui import is_gshift
+        self.assertTrue(is_gshift("special:gshift"))
+        self.assertFalse(is_gshift("key:a") or is_gshift("garbage"))
+
     def test_example_config(self):
         cfg = json.loads((Path(__file__).parents[1] / "examples" / "gshift.json").read_text())
         self.run_cfg(cfg)
