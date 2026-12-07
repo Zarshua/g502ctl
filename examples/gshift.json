@@ -1,0 +1,31 @@
+{
+  "mode": "onboard",
+  "profiles": {
+    "1": {
+      "name": "Desktop + G-shift",
+      "report_rate": 1000,
+      "dpi": [800, 1600, 3200],
+      "default_dpi_index": 1,
+      "shift_dpi_index": 0,
+      "buttons": {
+        "g6": "special:gshift"
+      },
+      "gshift": {
+        "left": "button:back",
+        "right": "button:forward",
+        "middle": "key:ctrl+w",
+        "g4": "key:ctrl+z",
+        "g5": "key:ctrl+y",
+        "g7": "key:ctrl+c",
+        "g8": "key:ctrl+v",
+        "g9": "consumer:play_pause",
+        "tilt_left": "consumer:volume_down",
+        "tilt_right": "consumer:volume_up"
+      },
+      "leds": {
+        "primary": { "mode": "fixed", "color": "#00a0ff" },
+        "logo": { "mode": "breathing", "color": "#00a0ff", "period_ms": 4000, "brightness": 80 }
+      }
+    }
+  }
+}

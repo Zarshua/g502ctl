@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "g502ctl"
+version = "0.1.0"
+description = "Open source configuration tool for the Logitech G502: onboard memory profiles, DPI, lighting and G-shift"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: System :: Hardware :: Hardware Drivers",
+]
+
+[project.optional-dependencies]
+hidapi = ["hidapi"]  # only needed on macOS
+
+[project.scripts]
+g502ctl = "g502ctl.cli:main"
+
+[project.gui-scripts]
+g502ctl-gui = "g502ctl.gui:main"
+
+[tool.setuptools]
+packages = ["g502ctl"]
