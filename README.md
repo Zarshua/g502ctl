@@ -37,11 +37,39 @@ g502ctl-gui
 ```
 Pick a profile, edit it, and press **Write to mouse**. **Activate profile** makes the selected profile the active one.
 
-The button editor is laid out around a picture of the mouse, with a line from each button's two
-bindings (normal and G-shift) to that button. Hovering over or clicking into a binding highlights its line.
-No product photo ships with g502ctl. To see one, save the standard 1200×1200 three-quarter G502 HERO photo
-(cable to the lower left, logo to the upper right) as `~/.g502ctl/g502.png`, or set `G502CTL_IMAGE` to its path.
-Without a photo the GUI draws a plain outline in its place, with the same markers.
+If Windows Smart App Control blocks `g502ctl-gui.exe` (it blocks unsigned launchers that pip creates),
+run `pythonw -m g502ctl.gui` instead, or point a shortcut at it.
+
+### The mouse picture
+
+The button editor is laid out around a picture of the mouse. A line runs from each button's two bindings
+(normal and G-shift) to that button, and hovering over or clicking into a binding highlights its line.
+
+**The picture is not included.** It is Logitech's product photo, and a disclaimer doesn't give this repository
+the right to redistribute it; that would need Logitech's permission. Without it, the GUI draws a plain outline of the
+mouse with the same markers and works the same way. To use the photo:
+
+1. **Get it.** It is Logitech's "programmable buttons" shot of the G502 HERO, which marks the 11 buttons
+   with blue dots and the wheel tilt with blue arrows, seen from the front left (cable to the lower left,
+   logo to the upper right). Look for it in the photos on the
+   [G502 HERO product page](https://www.logitech.com/en-us/products/mice/g502-hero-gaming-mouse.html)
+   or on retailer listings of the mouse, which reuse Logitech's images.
+   Use the square version; the marker positions were measured on a 1200×1200 copy, and other square sizes
+   are scaled to fit.
+2. **Convert it to PNG** if it is a JPEG or WebP, because Tk reads only PNG and GIF. In Paint: open it,
+   then **File → Save as → PNG picture**.
+3. **Store it** as `g502.png` in the g502ctl folder in your home directory:
+
+   | system | path |
+   |---|---|
+   | Windows | `C:\Users\<you>\.g502ctl\g502.png` |
+   | Linux / macOS | `~/.g502ctl/g502.png` |
+
+   To keep it somewhere else, set `G502CTL_IMAGE` to its full path. If you set `G502CTL_HOME`,
+   the GUI looks for `g502.png` in that folder instead.
+
+Restart the GUI to load the picture. If the dots don't line up with the markers, the image is a different
+crop of the photo.
 
 ## Command line
 
