@@ -45,9 +45,15 @@ run `pythonw -m g502ctl.gui` instead, or point a shortcut at it.
 The button editor is laid out around a picture of the mouse. A line runs from each button's two bindings
 (normal and G-shift) to that button, and hovering over or clicking into a binding highlights its line.
 
-**The picture is not included.** It is Logitech's product photo, and a disclaimer doesn't give this repository
-the right to redistribute it; that would need Logitech's permission. Without it, the GUI draws a plain outline of the
-mouse with the same markers and works the same way. To use the photo:
+By default the picture is **g502ctl's own drawing** of the mouse (`g502ctl/artwork.py`, MIT licensed with
+the rest of the project). Its logo ring and DPI bars light up in the colours of the profile you're editing,
+and they update as you change the Lighting settings.
+
+#### Using Logitech's photo instead (optional)
+
+Logitech's product photo of the same view can replace the drawing, but **it is not included**: it is
+Logitech's photo, and a disclaimer doesn't give this repository the right to redistribute it; that would need
+Logitech's permission. To use your own copy:
 
 1. **Get it.** It is Logitech's "programmable buttons" shot of the G502 HERO, which marks the 11 buttons
    with blue dots and the wheel tilt with blue arrows, seen from the front left (cable to the lower left,
@@ -68,8 +74,8 @@ mouse with the same markers and works the same way. To use the photo:
    To keep it somewhere else, set `G502CTL_IMAGE` to its full path. If you set `G502CTL_HOME`,
    the GUI looks for `g502.png` in that folder instead.
 
-Restart the GUI to load the picture. If the dots don't line up with the markers, the image is a different
-crop of the photo.
+Restart the GUI to load the photo; delete or rename the file to go back to the drawing. If the dots don't
+line up with the markers, the image is a different crop of the photo.
 
 ## Command line
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from . import bindings
+from .artwork import DRAWINGS, led_colour
 from .cli import Session, _backup
 from .config import MODE_NAMES, execute_plan, plan_config, profile_to_dict
 
@@ -25,15 +26,13 @@ BINDING_CHOICES = (
 LED_MODES = ["off", "fixed", "breathing", "cycle", "default"]
 
 # Button diagram. Model.button_points are pixel positions on a 1200x1200
-# three-quarter product photo. The photo is not shipped with g502ctl: put a copy
-# at ~/.g502ctl/g502.png (or point G502CTL_IMAGE at it). Without one the GUI
-# draws a rough outline of the mouse instead.
+# three-quarter view. By default the GUI draws g502ctl's own illustration of the
+# mouse (artwork.py) in that space. Logitech's product photo of the same view can
+# be used instead: it is not shipped, but a copy at ~/.g502ctl/g502.png (or at
+# G502CTL_IMAGE) is picked up.
 PHOTO_SIZE = 1200
 PHOTO_CROP = (0, 200, 1200, 950)  # the part of the photo that shows the mouse
 DIAGRAM_SCALE = 2  # photo pixels per screen pixel
-OUTLINE = [(20, 640), (60, 500), (250, 330), (500, 260), (800, 230), (1000, 260), (1100, 330), (1150, 450),
-           (1120, 560), (1080, 640), (1100, 780), (1020, 800), (860, 760), (700, 840), (500, 850), (250, 800),
-           (120, 760)]
 LINE, LINE_HOT = "#1e88e5", "#ff6d00"
 
 
@@ -229,10 +228,12 @@ class App(tk.Tk):
         if photo:
             canvas.create_image(ix, iy, image=photo[0], anchor="nw")
             self._photo = photo[0]  # keep a reference
-        else:
-            canvas.create_polygon([c for x, y in OUTLINE for c in to_img(x, y)], fill="#2b2b2b", outline="#555",
-                                  smooth=True, tags="outline")
-            canvas.move("outline", ix, iy)
+        elif self.s.model.artwork in DRAWINGS:
+            def to_canvas(x, y):
+                px, py = to_img(x, y)
+                return px + ix, py + iy
+            self.art_leds = DRAWINGS[self.s.model.artwork](canvas, to_canvas)
+            self._art_canvas = canvas
         self.leaders = {}
 
         def dot(n):
@@ -254,8 +255,9 @@ class App(tk.Tk):
                 px, py = dot(n)
                 halo = canvas.create_line(ax, ay, px, py, fill="white", width=4)
                 line = canvas.create_line(ax, ay, px, py, fill=LINE, width=2)
-                ring = canvas.create_oval(px - 8, py - 8, px + 8, py + 8, outline=LINE, width=2,
-                                          fill="" if photo else "#29b6f6")
+                ring = canvas.create_oval(px - 8, py - 8, px + 8, py + 8, outline=LINE, width=2)
+                if not photo:  # the photo has its own blue dots; the drawing gets matching ones
+                    canvas.create_oval(px - 3, py - 3, px + 3, py + 3, fill="#29b6f6", outline="")
                 self.leaders[n] = (canvas, halo, line, ring)
         self._hot = None
 
@@ -302,6 +304,22 @@ class App(tk.Tk):
             ttk.Label(self.led_frame, text="brightness %").grid(row=r, column=7, padx=(8, 0))
             w["brightness"].grid(row=r, column=8)
             self.led_widgets[z] = w
+            w["mode"].bind("<<ComboboxSelected>>", lambda e: self._paint_leds(), add="+")
+            w["color"].bind("<KeyRelease>", lambda e: self._paint_leds(), add="+")
+
+    def _paint_leds(self):
+        """Light the drawn logo ring and DPI bars in the colours the form currently holds."""
+        art = getattr(self, "art_leds", None)
+        if not art:
+            return
+        for z, items in art.items():
+            w = self.led_widgets.get(z)
+            if not w:
+                continue
+            colour = led_colour({"mode": w["mode"].get(), "color": w["color"].get().strip()})
+            for item in items:
+                key = "outline" if self._art_canvas.type(item) == "oval" else "fill"
+                self._art_canvas.itemconfig(item, **{key: colour})
 
     # --------------------------------------------------------------- logic
     def connect(self):
@@ -360,6 +378,7 @@ class App(tk.Tk):
                 w[k].delete(0, "end")
                 if key in led:
                     w[k].insert(0, str(led[key]))
+        self._paint_leds()
         is_active = self.sectors.get(self.slot.get()) == self.current
         self.status.set(f"profile {self.slot.get()}{' (active)' if is_active else ''}")
 
@@ -444,6 +463,7 @@ class App(tk.Tk):
         if c:
             entry.delete(0, "end")
             entry.insert(0, c)
+            self._paint_leds()
 
 
 def main():

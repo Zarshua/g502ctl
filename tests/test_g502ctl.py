@@ -53,6 +53,24 @@ class TestBindings(unittest.TestCase):
         self.assertEqual(order, ["b", "a"])
         self.assertFalse(_crosses(anchors[0], pts["b"], anchors[1], pts["a"]))
 
+    def test_artwork(self):
+        from g502ctl.artwork import DRAWINGS, UNLIT, led_colour
+        self.assertEqual(led_colour({"mode": "fixed", "color": "#00ff00"}), "#00ff00")
+        self.assertEqual(led_colour({"mode": "breathing", "color": "oops"}), "#ffffff")
+        self.assertEqual(led_colour({"mode": "off"}), UNLIT)
+        self.assertEqual(model_for(0xC08B, 11).artwork, "g502")
+        import tkinter as tk
+        try:
+            root = tk.Tk()
+        except tk.TclError:
+            self.skipTest("no display")
+        try:
+            leds = DRAWINGS["g502"](tk.Canvas(root), lambda x, y: (x / 2, y / 2))
+            self.assertEqual(sorted(leds), ["logo", "primary"])
+            self.assertEqual(len(leds["primary"]), 3)
+        finally:
+            root.destroy()
+
     def test_errors(self):
         for bad in ["key:ctrl+c+v", "key:nokey", "button:17", "raw:1234", "foo:bar", "wat"]:
             with self.assertRaises(bindings.BindingError, msg=bad):

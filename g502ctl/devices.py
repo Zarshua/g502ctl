@@ -44,18 +44,19 @@ class Model:
     # (front/cable to the lower left, palm and logo to the upper right). The GUI
     # draws its button editor around that picture, or around an outline if absent.
     button_points: dict[str, tuple[int, int]] | None = None
+    artwork: str | None = None  # key into artwork.DRAWINGS, drawn in the same space as button_points
 
 
 MODELS = {
     0xC08B: Model("G502 HERO", G502_BUTTONS, G502_ALIASES, G502_DESCRIPTIONS, verified=True,
-                  led_slots=["logo", "primary"], button_points=G502_POINTS),
+                  led_slots=["logo", "primary"], button_points=G502_POINTS, artwork="g502"),
     # Same shell and button layout; the layout is expected to match but has not been checked on hardware.
     0xC08D: Model("G502 LIGHTSPEED (wired)", G502_BUTTONS, G502_ALIASES, G502_DESCRIPTIONS,
-                  button_points=G502_POINTS),
+                  button_points=G502_POINTS, artwork="g502"),
     0xC332: Model("G502 Proteus Spectrum", G502_BUTTONS, G502_ALIASES, G502_DESCRIPTIONS,
-                  button_points=G502_POINTS),
+                  button_points=G502_POINTS, artwork="g502"),
     0xC07D: Model("G502 Proteus Core", G502_BUTTONS, G502_ALIASES, G502_DESCRIPTIONS,
-                  button_points=G502_POINTS),
+                  button_points=G502_POINTS, artwork="g502"),
 }
 
 # HID++ 0x8070 zone "location" values
