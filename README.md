@@ -59,7 +59,9 @@ Logitech's permission. To use your own copy:
    with blue dots and the wheel tilt with blue arrows, seen from the front left (cable to the lower left,
    logo to the upper right). Look for it in the photos on the
    [G502 HERO product page](https://www.logitech.com/en-us/products/mice/g502-hero-gaming-mouse.html)
-   or on retailer listings of the mouse, which reuse Logitech's images.
+   or on retailer listings of the mouse, which reuse Logitech's images. One known copy is on
+   [Walmart's listing](https://i5.walmartimages.com/asr/70b7d54c-54c7-454a-83b4-9a077616780d.5a8d06a50eb1fc8bb7045fb0e62760b1.jpeg)
+   (a JPEG, so do step 2).
    Use the square version; the marker positions were measured on a 1200×1200 copy, and other square sizes
    are scaled to fit.
 2. **Convert it to PNG** if it is a JPEG or WebP, because Tk reads only PNG and GIF. In Paint: open it,
